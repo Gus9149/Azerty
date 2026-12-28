@@ -74,7 +74,7 @@ function fiche(p = null, apres = null) {
       parcours();
     } catch (x) { erreur.textContent = x.message; }
   } },
-    h('h2', {}, p ? 'Modifier le joueur' : 'Nouveau joueur'),
+    h('h2', {}, p ? 'Paramètres du joueur' : 'Nouveau joueur'),
     h('label', { for: 'nom' }, 'Prénom ou surnom'), nom,
     h('p', { class: 'etiquette' }, 'Âge'), choix(Object.entries(P.AGES).map(([k, a]) => [k, a.nom]), age, (v) => (age = v), 'choix-age'),
     h('p', { class: 'etiquette' }, 'Personnage'), choix(AVATARS.map((a) => [a, a]), avatar, (v) => (avatar = v), 'choix-avatar'),
@@ -92,7 +92,8 @@ function entete(actif) {
     h('button', { type: 'button', class: 'moi', title: 'Changer de joueur', onclick: accueil }, h('span', { class: 'avatar' }, profil.avatar),
       h('span', {}, h('b', {}, profil.nom), h('span', { class: 'niveau' }, `Niveau ${n.n}`, h('span', { class: 'jauge', title: `Encore ${n.reste} points avant le niveau ${n.n + 1}` }, h('i', { style: `width:${n.part * 100}%` }))))),
     h('nav', {}, lien('parcours', 'Parcours', parcours), lien('jeux', 'Jeux', jeux), lien('classement', 'Classement', () => classement()), lien('carnet', 'Mon carnet', carnet)),
-    h('div', { class: 'compteurs' }, h('span', { title: 'Étoiles gagnées' }, `★ ${P.totalEtoiles(profil)}`), h('span', { title: 'Jours de suite' }, `🔥 ${profil.serie}`), sonBtn));
+    h('div', { class: 'compteurs' }, h('span', { title: 'Étoiles gagnées' }, `★ ${P.totalEtoiles(profil)}`), h('span', { title: 'Jours de suite' }, `🔥 ${profil.serie}`), sonBtn,
+      h('button', { type: 'button', class: 'rond', title: 'Paramètres : nom, personnage, âge', 'aria-label': 'Paramètres', onclick: () => fiche(profil, (p) => { profil = p; parcours(); }) }, '⚙️')));
 }
 
 // ---------- Parcours ----------

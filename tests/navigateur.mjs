@@ -106,6 +106,14 @@ try {
   }
   if (partie === 'suivi') {
 
+  // Paramètres : changer de nom et de personnage, sans pouvoir prendre un nom existant.
+  await js(`document.querySelector('[aria-label="Paramètres"]').click()`); await photo('20-parametres');
+  await js(`document.querySelector('#nom').value='Tom'`); await clic('Enregistrer'); await quand(`document.querySelector('.erreur')?.textContent.includes('déjà pris')`);
+  await js(`document.querySelector('#nom').value='Zoélie'`); await clic('🐬'); await clic('Enregistrer');
+  await quand(`document.querySelector('.moi')?.textContent.includes('🐬Zoélie')`);
+  await js(`document.querySelector('[aria-label="Paramètres"]').click()`); await js(`document.querySelector('#nom').value='Zoé'`); await clic('Enregistrer');
+  await quand(`document.querySelector('.moi b')?.textContent==='Zoé'`);
+
   // Classement : quatre joueurs, dont un sans résultat.
   for (const [nom, avatar, n] of [['Max', '🦖', 2], ['Lou', '🐸', 0]]) { const r = await envoyer('creer', { nom, avatar, age: 'moyen' }); if (n) await envoyer('resultat', { id: r.profil.id, type: 'lecon', ref: '1-1', etoiles: n, mpm: 50, precision: 95, duree: 60 }); }
   await clic('Classement'); await quand(`!!document.querySelector('.podium')`); await photo('19-classement');
