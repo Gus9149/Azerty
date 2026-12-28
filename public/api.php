@@ -47,6 +47,8 @@ function base(): PDO {
     $db->exec('CREATE TABLE IF NOT EXISTS touches (
         profil_id INTEGER NOT NULL REFERENCES profils(id) ON DELETE CASCADE, touche TEXT NOT NULL,
         frappes INTEGER NOT NULL, erreurs INTEGER NOT NULL, PRIMARY KEY (profil_id, touche))');
+    if (defined('LANCEUR_JOUEUR') && !in_array('lanceur_id', array_column($db->query('PRAGMA table_info(profils)')->fetchAll(), 'name'), true))
+        $db->exec('ALTER TABLE profils ADD COLUMN lanceur_id INTEGER');
     return $db;
 }
 
@@ -116,12 +118,47 @@ function nomLibre(string $nom, int $sauf = 0): void {
 }
 function borne(mixed $v, float $min, float $max): float { return max($min, min($max, is_numeric($v) ? (float) $v : 0)); }
 
+// Dans le lanceur de jeux (facultatif) : le joueur vient du lanceur. Son profil est retrouvé par numéro,
+// la première fois par nom, sinon il est créé.
+function profilDuLanceur(array $j): int {
+    $p = lignes('SELECT id FROM profils WHERE lanceur_id = ?', [$j['id']])[0] ?? null;
+    if ($p) return (int) $p['id'];
+    $presents = array_column(LANCEUR_JOUEURS, 'id');
+    $noms = [];
+    foreach (lignes('SELECT id, nom, lanceur_id FROM profils') as $x) {
+        $noms[] = mb_strtolower($x['nom']);
+        if (mb_strtolower($x['nom']) !== mb_strtolower($j['nom']) || in_array((int) $x['lanceur_id'], $presents, true)) continue;
+        executer('UPDATE profils SET lanceur_id = ? WHERE id = ?', [$j['id'], $x['id']]);
+        return (int) $x['id'];
+    }
+    $nom = $j['nom'];
+    for ($n = 2; in_array(mb_strtolower($nom), $noms, true); $n++) $nom = mb_substr($j['nom'], 0, 17) . " $n";
+    $a = $j['age'] ?? 10;
+    executer('INSERT INTO profils (nom, avatar, age, cree_le, lanceur_id) VALUES (?,?,?,?,?)', [$nom, $j['avatar'],
+        $a < 9 ? 'petit' : ($a < 12 ? 'moyen' : ($a < 16 ? 'grand' : ($a < 18 ? 'jeune' : 'adulte'))), date('Y-m-d H:i:s'), $j['id']]);
+    return (int) base()->lastInsertId();
+}
+
 $action = $_GET['a'] ?? '';
 $ecrit = in_array($action, ['creer', 'modifier', 'supprimer', 'resultat'], true);
 if ($ecrit && $_SERVER['REQUEST_METHOD'] !== 'POST') refuser('Méthode refusée.', 405);
 $d = $ecrit ? json_decode(file_get_contents('php://input'), true) : [];
 if (!is_array($d)) refuser('Données illisibles.');
 $id = (int) ($d['id'] ?? $_GET['id'] ?? 0);
+if (defined('LANCEUR_JOUEUR')) {
+    if ($action === 'resume') { // bilan pour l'espace parents du lanceur : numéro du joueur => lignes à afficher
+        $bilan = [];
+        foreach (lignes('SELECT p.lanceur_id, COUNT(r.id) nb, COALESCE(SUM(r.duree),0) duree, MAX(r.fait_le) dernier, p.id FROM profils p LEFT JOIN resultats r ON r.profil_id = p.id WHERE p.lanceur_id IS NOT NULL GROUP BY p.id') as $x) {
+            $l = lignes("SELECT mpm, precision_ FROM resultats WHERE profil_id = ? AND type = 'lecon' AND mpm > 0 ORDER BY id DESC LIMIT 10", [$x['id']]);
+            $moyenne = fn(string $k) => str_replace('.', ',', (string) round(array_sum(array_column($l, $k)) / count($l), 1));
+            $bilan[$x['lanceur_id']] = $x['nb'] ? array_merge([['Exercices faits', (string) $x['nb']]], $l ? [['Vitesse récente', $moyenne('mpm') . ' mots/min'], ['Précision récente', $moyenne('precision_') . ' %']] : []) : [];
+        }
+        repondre(['joueurs' => $bilan ?: new stdClass()]);
+    }
+    if (!LANCEUR_JOUEUR || in_array($action, ['creer', 'supprimer'], true)) refuser('Accès refusé.', 403);
+    $id = profilDuLanceur(LANCEUR_JOUEUR); // un joueur n'agit que sur son propre profil
+    if ($action === 'moi') $action = 'profil';
+}
 
 switch ($action) {
     case 'profils':

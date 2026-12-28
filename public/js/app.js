@@ -8,6 +8,7 @@ import * as P from './parcours.js';
 const app = document.getElementById('app');
 const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐧', '🦄', '🐯', '🐨', '🐙', '🦖', '🐺', '🦉', '🐬', '🤖', '👽', '🥷', '🧙', '🧑‍🚀', '🦸', '⚽', '🎸', '🎮', '🛹', '🚀'];
 let profil = null, arret = null;
+const dansLanceur = window.parent !== window; // affiché dans le lanceur de jeux : c'est lui qui choisit le joueur
 
 function ecran(classe, ...contenu) {
   arret?.(); arret = null;
@@ -41,6 +42,7 @@ const essayer = (f) => async (...a) => { try { await f(...a); } catch (e) { cons
 
 // ---------- Choix du joueur ----------
 const accueil = essayer(async () => {
+  if (dansLanceur) return parent.postMessage('joueurs', location.origin);
   const { profils } = await api('profils');
   profil = null;
   ecran('accueil',
@@ -325,4 +327,5 @@ function supprimer(p) {
     h('div', { class: 'actions' }, bouton('Annuler', () => fermer(), 'discret'), h('button', { class: 'btn danger' }, 'Supprimer'))));
 }
 
-accueil();
+if (dansLanceur) essayer(async () => { profil = (await api('moi')).profil; parcours(); })();
+else accueil();
