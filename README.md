@@ -33,3 +33,7 @@ PHP 8.2 ou plus (celui de XAMPP convient), SQLite, HTML et JavaScript sans dépe
 - Construire l'installateur : `installeur\construire.ps1` (Inno Setup 6 nécessaire)
 
 L'installateur contient [PHP](https://www.php.net/), distribué sous la PHP License (texte fourni dans le dossier `php`).
+
+## Licence
+
+[MIT](LICENSE) : chacun peut utiliser, modifier et redistribuer le jeu, en gardant la mention de licence.

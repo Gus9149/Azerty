@@ -39,6 +39,7 @@ Name: "bureau"; Description: "Mettre une icône sur le Bureau"
 Source: "..\public\*"; DestDir: "{app}\public"; Flags: recursesubdirs ignoreversion
 Source: "..\lancer.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\azerty.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\php\*"; DestDir: "{app}\php"; Flags: recursesubdirs ignoreversion
 
 [Icons]
