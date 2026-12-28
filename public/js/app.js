@@ -268,16 +268,17 @@ function lancerJeu(j) {
 // ---------- Classement ----------
 const classement = essayer(async (choix = 0) => {
   const { profils } = await api('profils');
-  const [, valeur, ecrire] = P.CLASSEMENTS[choix], tous = P.classer(profils, valeur);
+  const [, valeur, ecrire, brut] = P.CLASSEMENTS[choix], tous = P.classer(profils, valeur);
   const podium = tous.filter((x) => x.rang).slice(0, 3), reste = tous.slice(podium.length);
   const moi = (x) => (x.p.id === profil?.id ? ' moi-meme' : ''), ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
   ecran('page', profil ? entete('classement') : h('header', { class: 'barre' }, bouton('← Joueurs', accueil, 'discret')),
     h('h1', { class: 'titre-page' }, 'Classement'),
     h('div', { class: 'onglets' }, P.CLASSEMENTS.map(([nom], i) => h('button', { type: 'button', 'aria-pressed': String(i === choix), onclick: () => classement(i) }, nom))),
+    h('p', { class: 'regle-classement' }, brut ? "Points pondérés selon l'âge : le résultat est comparé à ce qui est demandé à chaque tranche d'âge." : "Les objectifs dépendent de l'âge : tout le monde a les mêmes chances."),
     podium.length ? h('div', { class: 'podium' }, [podium[1], podium[0], podium[2]].filter(Boolean).map((x) => h('div', { class: `marche rang${x.rang}${moi(x)}` },
-      h('span', { class: 'avatar' }, x.p.avatar), h('b', {}, x.p.nom), ecrire(x.v), h('div', { class: 'bloc-rang' }, ordinal(x.rang)))))
+      h('span', { class: 'avatar' }, x.p.avatar), h('b', {}, x.p.nom), h('small', {}, P.AGES[x.p.age].nom), h('div', {}, ecrire(x.v)), brut ? h('small', {}, brut(x.p)) : null, h('div', { class: 'bloc-rang' }, ordinal(x.rang)))))
       : h('p', { class: 'vide' }, 'Personne n’a encore joué. La première place est libre !'),
-    h('ol', { class: 'rangs' }, reste.map((x) => h('li', { class: moi(x).trim() }, h('span', { class: 'place' }, x.rang ? ordinal(x.rang) : '–'), h('span', { class: 'avatar' }, x.p.avatar), h('b', {}, x.p.nom), h('span', { class: 'points' }, x.rang ? ecrire(x.v) : 'pas encore joué')))));
+    h('ol', { class: 'rangs' }, reste.map((x) => h('li', { class: moi(x).trim() }, h('span', { class: 'place' }, x.rang ? ordinal(x.rang) : '–'), h('span', { class: 'avatar' }, x.p.avatar), h('span', {}, h('b', {}, x.p.nom), ' ', h('small', {}, P.AGES[x.p.age].nom)), h('span', { class: 'points' }, x.rang ? [ecrire(x.v), brut ? h('small', {}, ` (${brut(x.p)})`) : null] : 'pas encore joué')))));
 });
 
 // ---------- Carnet et parents ----------

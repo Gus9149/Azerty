@@ -2,9 +2,8 @@
 import { h, son, tirer, melanger } from './outils.js';
 import { Clavier, chemin } from './clavier.js';
 import { ecouter, Mesure } from './frappe.js';
-import { motsPour } from './parcours.js';
+import { motsPour, AGES } from './parcours.js';
 
-const RYTHME = { petit: 0.6, moyen: 1, grand: 1.5 };
 const lettresSimples = (connus) => [...new Set(connus)].filter((c) => c !== ' ' && chemin(c)?.length === 1 && !/[A-Z]/.test(c));
 
 function boucle(tic) {
@@ -26,7 +25,7 @@ function tableau(...noms) {
 const etoilesScore = (s) => (s >= 300 ? 3 : s >= 150 ? 2 : s >= 50 ? 1 : 0);
 
 function pluie({ zone, profil, connus, fin, quitter }) {
-  const r = RYTHME[profil.age], mesure = new Mesure(), t = tableau('Score', 'Série', 'Vies');
+  const r = AGES[profil.age].rythme, mesure = new Mesure(), t = tableau('Score', 'Série', 'Vies');
   const lettres = lettresSimples(connus), mots = motsPour(connus, profil.age).filter((m) => m.length > 1 && m.length < 9);
   const ciel = h('div', { class: 'arene ciel' }, h('div', { class: 'sol' }));
   zone.append(t.el, ciel);
@@ -77,7 +76,7 @@ function pluie({ zone, profil, connus, fin, quitter }) {
 }
 
 function fantomes({ zone, profil, connus, fin, quitter }) {
-  const r = RYTHME[profil.age], mesure = new Mesure(), t = tableau('Score', 'Série', 'Temps');
+  const r = AGES[profil.age].rythme, mesure = new Mesure(), t = tableau('Score', 'Série', 'Temps');
   const lettres = lettresSimples(connus).filter((c) => !chemin(c)[0].avec);
   const cl = new Clavier();
   const plateau = h('div', { class: 'hante' }, cl.el);
@@ -115,7 +114,7 @@ function fantomes({ zone, profil, connus, fin, quitter }) {
 
 function course({ zone, profil, connus, fin, quitter }) {
   const mesure = new Mesure(), mots = motsPour(connus, profil.age).filter((m) => m.length > 2);
-  const n = { petit: 8, moyen: 14, grand: 24 }[profil.age], suite = melanger(mots).slice(0, n), texte = [...suite.join(' ')];
+  const n = AGES[profil.age].course, suite = melanger(mots).slice(0, n), texte = [...suite.join(' ')];
   // Les adversaires roulent autour de la vitesse habituelle de l'enfant.
   const passe = profil.historique.filter((x) => x.type === 'lecon' && +x.mpm > 0).slice(-8).map((x) => +x.mpm);
   const base = Math.max(4, passe.length ? passe.reduce((a, b) => a + b, 0) / passe.length : 7);
@@ -150,7 +149,7 @@ function course({ zone, profil, connus, fin, quitter }) {
         monRang = arriver(pilotes[0]);
         pilotes[0].kart.style.left = '100%';
         debrancher();
-        attenteFin = setTimeout(() => { stop(); const b = mesure.bilan(); fin({ ...b, score: Math.round([0, 200, 140, 90, 50][monRang] + b.mpm * 2 + b.precision / 2), etoiles: 4 - monRang, message: monRang === 1 ? 'Première place !' : `Tu arrives ${monRang}e sur 4.` }); }, 900);
+        attenteFin = setTimeout(() => { stop(); const b = mesure.bilan(); fin({ ...b, score: Math.round([0, 200, 140, 90, 50][monRang] + (b.mpm / AGES[profil.age].vitesse) * 2 + b.precision / 2), etoiles: 4 - monRang, message: monRang === 1 ? 'Première place !' : `Tu arrives ${monRang}e sur 4.` }); }, 900);
       }
     },
   });
@@ -171,7 +170,7 @@ function eclair({ zone, profil, connus, fin, quitter }) {
     visible = true; info.textContent = 'Regarde bien…';
     dessiner();
     clearTimeout(minuteur);
-    minuteur = setTimeout(() => { visible = false; info.textContent = 'À toi, de mémoire !'; dessiner(); }, (900 + mots[i].length * 170) / RYTHME[profil.age]);
+    minuteur = setTimeout(() => { visible = false; info.textContent = 'À toi, de mémoire !'; dessiner(); }, (900 + mots[i].length * 170) / AGES[profil.age].rythme);
   };
   const dessiner = () => carte.replaceChildren(...[...mots[i]].map((c, k) => h('span', { class: k < n ? 'fait' : k === n ? 'ici' : '' }, k < n || visible ? c : '•')));
   const finir = () => { stop(); fin({ ...mesure.bilan(), score, etoiles: etoilesScore(score) }); };

@@ -2,10 +2,15 @@
 import { MOTS, PRENOMS, PHRASES, TEXTES } from './mots.js';
 import { tirer, melanger } from './outils.js';
 
+// vitesse : exigence en mots par minute ; rythme : allure des jeux. Les deux servent aussi à pondérer le classement.
+// (rythme : garder les mêmes valeurs dans AGES de api.php)
 export const AGES = {
-  petit: { nom: '6-8 ans', vitesse: 0.6, precision: 80, taille: 45, motMax: 6, phraseMax: 45 },
-  moyen: { nom: '9-11 ans', vitesse: 1, precision: 85, taille: 85, motMax: 9, phraseMax: 70 },
-  grand: { nom: '12-15 ans', vitesse: 1.45, precision: 88, taille: 130, motMax: 30, phraseMax: 200 },
+  petit: { nom: '6-8 ans', vitesse: 0.6, rythme: 0.6, precision: 80, taille: 45, motMax: 6, phraseMax: 45, course: 8, textes: 'petit' },
+  moyen: { nom: '9-11 ans', vitesse: 1, rythme: 1, precision: 85, taille: 85, motMax: 9, phraseMax: 70, course: 14, textes: 'moyen' },
+  grand: { nom: '12-15 ans', vitesse: 1.45, rythme: 1.5, precision: 88, taille: 130, motMax: 30, phraseMax: 200, course: 24, textes: 'grand' },
+  jeune: { nom: '16-17 ans', vitesse: 1.7, rythme: 1.7, precision: 88, taille: 145, motMax: 30, phraseMax: 200, course: 26, textes: 'grand' },
+  adulte: { nom: 'Adulte', vitesse: 1.9, rythme: 1.85, precision: 90, taille: 160, motMax: 30, phraseMax: 200, course: 28, textes: 'grand' },
+  senior: { nom: '60 ans et plus', vitesse: 1.5, rythme: 1.3, precision: 88, taille: 130, motMax: 30, phraseMax: 200, course: 22, textes: 'grand' },
 };
 
 const MAJ_GAUCHE = 'AZERTQSDFGWXCVB', MAJ_DROITE = 'YUIOPHJKLMN';
@@ -117,7 +122,7 @@ function groupes(nouvelles, connus, taille, rnd) {
 
 export function exercice(l, age, rnd = Math.random) {
   const a = AGES[age], taille = Math.round(a.taille * (l.defi ? 1.4 : 1)), { connus } = l;
-  if (l.genre === 'texte') return TEXTES[age][l.n][1];
+  if (l.genre === 'texte') return TEXTES[a.textes][l.n][1];
   if (l.genre === 'phrases') {
     let p = PHRASES.filter((x) => x.length <= a.phraseMax && tapable(x, connus));
     const cible = l.avec ?? (l.defi && l.palier.n === 5 ? 'éèàçù' : l.defi && l.palier.n === 7 ? 'êâîôûëï' : '');
@@ -157,15 +162,23 @@ const jeu = (p, r) => p.meilleurs[`jeu:${r}`]?.score ?? 0;
 const vite = (p) => Math.max(0, ...Object.values(p.meilleurs).filter((m) => m.type === 'lecon').map((m) => +m.mpm));
 // ---------- Classement ----------
 const points = (n) => `${n} point${n > 1 ? 's' : ''}`;
+const mpm = (n) => `${String(n).replace('.', ',')} mots/min`;
+/** Résultat ramené à la difficulté de l'âge : un même effort donne la même valeur à 7 ans et à 40 ans. */
+const indiceVitesse = (p) => Math.round(vite(p) / AGES[p.age].vitesse);
+const aRythme = (id) => (p) => Math.round(jeu(p, id) / AGES[p.age].rythme);
+// Au mot éclair, les plus jeunes ont des mots plus courts, donc moins de points à gagner par mot.
+const parMot = (age) => { const m = MOTS.filter((x) => x.length > 2 && x.length <= AGES[age].motMax); return 12 + (4 * m.join('').length) / m.length; };
+const aLongueur = (p) => Math.round((jeu(p, 'eclair') * parMot('moyen')) / parMot(p.age));
+// [nom, valeur qui classe, texte affiché, résultat brut affiché dessous si pondéré]
 export const CLASSEMENTS = [
   ['Cette semaine', (p) => +p.xp_semaine, points],
   ['Depuis le début', (p) => +p.xp, points],
   ['Étoiles', (p) => totalEtoiles(p), (n) => `★ ${n}`],
-  ['Vitesse', (p) => vite(p), (n) => `${String(n).replace('.', ',')} mots/min`],
-  ['Pluie de lettres', (p) => jeu(p, 'pluie'), points],
-  ['Fantômes', (p) => jeu(p, 'fantomes'), points],
+  ['Vitesse', indiceVitesse, points, (p) => mpm(vite(p))],
+  ['Pluie de lettres', aRythme('pluie'), points, (p) => `score ${jeu(p, 'pluie')}`],
+  ['Fantômes', aRythme('fantomes'), points, (p) => `score ${jeu(p, 'fantomes')}`],
   ['Course', (p) => jeu(p, 'course'), points],
-  ['Mot éclair', (p) => jeu(p, 'eclair'), points],
+  ['Mot éclair', aLongueur, points, (p) => `score ${jeu(p, 'eclair')}`],
 ];
 /** Du premier au dernier ; à égalité, même rang. Sans résultat, pas de rang. */
 export function classer(profils, valeur) {

@@ -6,7 +6,8 @@ ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const AGES = ['petit', 'moyen', 'grand'];
+// Tranche d'âge => rythme des jeux (mêmes valeurs que dans public/js/parcours.js)
+const AGES = ['petit' => 0.6, 'moyen' => 1, 'grand' => 1.5, 'jeune' => 1.7, 'adulte' => 1.85, 'senior' => 1.3];
 
 function repondre(array $d, int $code = 200): never {
     http_response_code($code);
@@ -107,7 +108,7 @@ function nomValide(mixed $nom): string {
     if ($nom === '' || mb_strlen($nom) > 20) refuser('Le nom doit faire entre 1 et 20 caractères.');
     return $nom;
 }
-function choixAge(mixed $a): string { return in_array($a, AGES, true) ? $a : refuser('Tranche d\'âge inconnue.'); }
+function choixAge(mixed $a): string { return is_string($a) && isset(AGES[$a]) ? $a : refuser('Tranche d\'âge inconnue.'); }
 function avatarValide(mixed $a): string { return is_string($a) && $a !== '' && mb_strlen($a) <= 8 ? $a : refuser('Avatar invalide.'); }
 function nomLibre(string $nom, int $sauf = 0): void {
     foreach (lignes('SELECT id, nom FROM profils') as $p)
@@ -151,7 +152,7 @@ switch ($action) {
         repondre(['ok' => true]);
 
     case 'resultat':
-        profil($id);
+        $age = profil($id)['age'];
         $type = $d['type'] ?? '';
         $ref = $d['ref'] ?? '';
         if (!in_array($type, ['lecon', 'jeu', 'defi', 'libre'], true) || !is_string($ref) || !preg_match('/^[a-z0-9-]{1,30}$/', $ref)) refuser('Résultat invalide.');
@@ -160,9 +161,11 @@ switch ($action) {
         $jour = date('Y-m-d');
         if ($type === 'defi') $ref = $jour;
         $deja = lignes('SELECT 1 FROM resultats WHERE profil_id = ? AND type = ? AND ref = ? LIMIT 1', [$id, $type, $ref]) !== [];
+        // Les jeux vont plus vite pour les grands et rapportent plus : on ramène au même effort.
+        $pondere = in_array($ref, ['pluie', 'fantomes'], true) ? $score / AGES[$age] : $score;
         $xp = match ($type) {
             'lecon' => 10 + 15 * $etoiles,
-            'jeu' => 5 + min(40, intdiv($score, 10)),
+            'jeu' => 5 + min(40, intdiv((int) $pondere, 10)),
             'defi' => $deja ? 5 : 50,
             'libre' => 15,
         };

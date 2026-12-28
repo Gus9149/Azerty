@@ -19,7 +19,8 @@ Jeu d'apprentissage de la dactylographie AZERTY pour les enfants : profils par e
 
 ## Règles propres au projet
 
-- Public : enfants de 6 à 15 ans, trois tranches (6-8, 9-11, 12-15) qui règlent vitesse, longueur et rythme. Toute nouveauté doit marcher pour les trois.
+- Public : enfants de 6 à 15 ans d'abord, puis toute la famille. Six tranches d'âge (`AGES` dans `parcours.js`, rythmes repris dans `api.php`) règlent vitesse, longueur et rythme. Toute nouveauté doit marcher pour les six.
+- Le classement est pondéré : à effort égal selon l'âge, points égaux (testé).
 - Un exercice n'utilise **que des touches déjà apprises** : les textes sont filtrés, et le test le vérifie après tout ajout de mots ou de phrases.
 - Pas de majuscule accentuée (À, É) ni de œ dans les textes : non tapables directement en AZERTY.
 - Les caractères viennent de l'événement `input` d'un champ invisible, pas de `keydown` : nécessaire pour ê, ï (touches mortes).

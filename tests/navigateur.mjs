@@ -107,7 +107,7 @@ try {
   if (partie === 'suivi') {
 
   // Paramètres : changer de nom et de personnage, sans pouvoir prendre un nom existant.
-  await js(`document.querySelector('[aria-label="Paramètres"]').click()`); await photo('20-parametres');
+  await js(`document.querySelector('[aria-label="Paramètres"]').click()`); await photo('20-parametres'); assert.ok(await js(`document.querySelector('.dialogue').getBoundingClientRect().top>=0&&document.querySelector('.dialogue').getBoundingClientRect().bottom<=innerHeight`), 'fiche trop haute');
   await js(`document.querySelector('#nom').value='Tom'`); await clic('Enregistrer'); await quand(`document.querySelector('.erreur')?.textContent.includes('déjà pris')`);
   await js(`document.querySelector('#nom').value='Zoélie'`); await clic('🐬'); await clic('Enregistrer');
   await quand(`document.querySelector('.moi')?.textContent.includes('🐬Zoélie')`);
@@ -115,11 +115,11 @@ try {
   await quand(`document.querySelector('.moi b')?.textContent==='Zoé'`);
 
   // Classement : quatre joueurs, dont un sans résultat.
-  for (const [nom, avatar, n] of [['Max', '🦖', 2], ['Lou', '🐸', 0]]) { const r = await envoyer('creer', { nom, avatar, age: 'moyen' }); if (n) await envoyer('resultat', { id: r.profil.id, type: 'lecon', ref: '1-1', etoiles: n, mpm: 50, precision: 95, duree: 60 }); }
+  for (const [nom, avatar, n] of [['Max', '🦖', 2], ['Lou', '🐸', 0]]) { const r = await envoyer('creer', { nom, avatar, age: nom === 'Max' ? 'adulte' : 'moyen' }); if (n) await envoyer('resultat', { id: r.profil.id, type: 'lecon', ref: '1-1', etoiles: n, mpm: 90, precision: 95, duree: 60 }); }
   await clic('Classement'); await quand(`!!document.querySelector('.podium')`); await photo('19-classement');
   assert.deepEqual(await js(`[...document.querySelectorAll('.marche')].map(m=>m.querySelector('b').textContent+m.querySelector('.bloc-rang').textContent)`), ['Max2e', 'Zoé1er']);
   assert.equal(await js(`document.querySelectorAll('.rangs li').length`), 2);
-  await clic('Vitesse'); await quand(`document.querySelector('.rang1 b')?.textContent==='Max'`);
+  await clic('Vitesse'); await quand(`document.querySelector('.rang1 b')?.textContent==='Max'&&document.querySelector('.rang1').textContent.includes('90 mots/min')`); await photo('21-vitesse');
   for (const nom of ['Max', 'Lou']) await js(`fetch('api.php?a=profils',{headers:{'X-Azerty':'1'}}).then(r=>r.json()).then(d=>{const p=d.profils.find(x=>x.nom==='${nom}');return fetch('api.php?a=supprimer',{method:'POST',headers:{'X-Azerty':'1'},body:JSON.stringify({id:p.id,nom:p.nom})}).then(r=>r.ok)})`);
   await clic('Parcours');
 
