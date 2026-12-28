@@ -15,6 +15,9 @@ Jeu d'apprentissage de la dactylographie AZERTY pour les enfants : profils par e
 | Mots, phrases, histoires | `public/js/mots.js` |
 | Clavier AZERTY et doigts | `public/js/clavier.js` |
 | Moteur de frappe / mini-jeux / écrans | `public/js/frappe.js`, `jeux.js`, `app.js` |
+| Mains sur le clavier | classe `Mains` dans `public/js/clavier.js` |
+| Installateur Windows | `installeur/construire.ps1` (Inno Setup 6, PHP officiel embarqué) donne `dist/Azerty-Setup.exe` et son empreinte |
+| Site public | `docs/` (GitHub Pages, https://gus9149.github.io/Azerty/) ; guide pour les IA : `INSTALLATION-IA.md` |
 | API et base | `public/api.php` ; base dans `data/azerty.sqlite`, une copie par jour d'utilisation dans `data/sauvegardes` (15 gardées) |
 
 ## Règles propres au projet
@@ -26,3 +29,6 @@ Jeu d'apprentissage de la dactylographie AZERTY pour les enfants : profils par e
 - Les caractères viennent de l'événement `input` d'un champ invisible, pas de `keydown` : nécessaire pour ê, ï (touches mortes).
 - L'écran de leçon doit tenir sans défiler sur un portable (1366 × 768).
 - `data/` contient les données des enfants : jamais dans git. Le jeu n'écoute que sur 127.0.0.1 et n'envoie rien sur Internet.
+- Version installée : port 8138, données dans `%LOCALAPPDATA%\Azerty`. Version de dev : port 8137, données dans `data/`. Ne pas les mélanger.
+- Dépôt **public** : aucun nom de famille, adresse, vrai prénom d'enfant ni capture de vraies données. Commits avec l'identité noreply GitHub (déjà réglée dans ce dépôt).
+- Nouvelle version : changer `Version` dans `installeur/azerty.iss`, construire, essayer installation, mise à jour et désinstallation jeu ouvert, puis publier l'exe **et** son `.sha256` dans une release (accord du propriétaire avant).

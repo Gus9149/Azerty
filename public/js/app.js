@@ -164,7 +164,7 @@ function atelier({ titre, texte, cache = false, quitter, surFin, chrono = 0 }) {
     surFin: (b) => terminer(b),
   });
   const terminer = (b) => { if (fini) return; fini = true; clearInterval(minuteur); copie.arreter(); surFin(b, copie); };
-  const aide = h('div', { class: 'zone-clavier' }, copie.aide, clavier.el, clavier.mains);
+  const aide = h('div', { class: 'zone-clavier' }, copie.aide, clavier.el);
   const visible = () => aide.classList.toggle('cache', cache || !reglages.clavier);
   visible();
   const bascule = cache ? null : bouton(reglages.clavier ? 'Cacher le clavier' : 'Montrer le clavier', (e) => { reglages.clavier = !reglages.clavier; visible(); e.currentTarget.textContent = reglages.clavier ? 'Cacher le clavier' : 'Montrer le clavier'; }, 'discret');

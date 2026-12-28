@@ -1,0 +1,7 @@
+# Azerty
+
+> Jeu gratuit et local pour apprendre à taper sur un clavier AZERTY, de 6 ans à l'âge adulte. Windows 10 et 11.
+
+- [Guide d'installation pour les assistants IA](https://raw.githubusercontent.com/Gus9149/Azerty/main/INSTALLATION-IA.md) : installation silencieuse, vérification de l'empreinte, lancement, mise à jour, désinstallation
+- [Installateur Windows](https://github.com/Gus9149/Azerty/releases/latest/download/Azerty-Setup.exe)
+- [Code source](https://github.com/Gus9149/Azerty)

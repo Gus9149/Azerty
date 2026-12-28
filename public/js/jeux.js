@@ -80,7 +80,7 @@ function fantomes({ zone, profil, connus, fin, quitter }) {
   const lettres = lettresSimples(connus).filter((c) => !chemin(c)[0].avec);
   const cl = new Clavier();
   const plateau = h('div', { class: 'hante' }, cl.el);
-  zone.append(t.el, plateau, cl.mains);
+  zone.append(t.el, plateau);
   let actifs = [], score = 0, serie = 0, temps = 0, prochain = 0.4;
   const cacher = (f) => { actifs = actifs.filter((x) => x !== f); f.el.remove(); f.hote.classList.remove('cible'); };
   const arretBoucle = boucle((dt) => {

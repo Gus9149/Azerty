@@ -47,7 +47,7 @@ export async function api(action, donnees = null, params = {}) {
 }
 
 // Sons fabriqués à la volée, aucun fichier.
-let audio;
+let audio, sortie;
 export const reglages = {
   get son() { return localStorage.getItem('azerty-son') !== 'non'; },
   set son(v) { localStorage.setItem('azerty-son', v ? 'oui' : 'non'); },
@@ -57,14 +57,18 @@ export const reglages = {
 function note(f, debut, duree, type = 'sine', vol = 0.08) {
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + debut;
   o.type = type; o.frequency.value = f;
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(vol * 6, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-  o.connect(g).connect(audio.destination);
+  o.connect(g).connect(sortie);
   o.start(t); o.stop(t + duree);
 }
 export function son(quoi) {
   if (!reglages.son) return;
-  audio ??= new AudioContext();
+  if (!audio) {
+    audio = new AudioContext();
+    sortie = audio.createDynamicsCompressor(); // fort, mais sans saturer quand les sons se superposent
+    sortie.connect(audio.destination);
+  }
   if (quoi === 'juste') note(620, 0, 0.05, 'triangle', 0.04);
   if (quoi === 'faux') note(150, 0, 0.14, 'square', 0.03);
   if (quoi === 'point') { note(660, 0, 0.09, 'triangle'); note(990, 0.07, 0.13, 'triangle'); }

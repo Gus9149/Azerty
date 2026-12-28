@@ -57,7 +57,9 @@ try {
   await photo('02-parcours');
   await clic('Commencer'); await photo('03-preparation'); assert.equal(await js(`document.activeElement.textContent`), 'Je suis prêt'); await clic('Je suis prêt');
   await frapper('x'); assert.equal(await js(`document.querySelectorAll('.fait').length`), 0, 'une faute ne fait pas avancer');
-  await copier(12); await photo('04-lecon'); await tient(); await copier();
+  await copier(12); await photo('04-lecon'); await tient();
+  for (const [width, height] of [[1280, 620], [1536, 730], [1920, 950], [2560, 1300]]) { await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await attendre(250); await photo(`04-lecon-${width}`); await tient(); }
+  await cdp('Emulation.clearDeviceMetricsOverride'); await copier();
   await quand(`!!document.querySelector('.bilan')`); await attendre(700); await photo('05-bilan');
   assert.equal((await fetch(url + 'api.php?a=profils')).status, 403);
   await js(`document.querySelector('.bilan .discret').click()`);
@@ -86,6 +88,7 @@ try {
   if (partie === 'pluie') {
 
   // Les quatre jeux.
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 950, deviceScaleFactor: 1, mobile: false });
   await clic('Jeux'); await photo('11-jeux');
   await clic('Pluie de lettres');
   for (let i = 0; i < 300 && !(await js(`+document.querySelector('.tableau b').textContent > 50`)); i++) { const c = await js(`(()=>{const g=document.querySelector('.goutte.visee:not(.touchee)')??document.querySelector('.goutte:not(.touchee,.plouf)');return g?[...g.children].find(s=>!s.classList.contains('fait'))?.textContent:''})()`); if (c) await frapper(c); await attendre(90); }
@@ -93,11 +96,12 @@ try {
   for (let i = 0; i < 6 && !(await js(`!!document.querySelector('.bilan')`)); i++) await quand(`!!document.querySelector('.bilan')`, 'fin de la pluie').catch((e) => { if (i === 5) throw e; });
   }
   if (partie === 'jeux') {
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 950, deviceScaleFactor: 1, mobile: false }); await attendre(200); await photo('06-parcours-1920');
   await clic('Jeux'); await clic('Chasse aux fantômes'); await quand(`!!document.querySelector('.fantome')`); await photo('13-fantomes'); await tient();
   for (let i = 0; i < 6; i++) { await quand(`!!document.querySelector('.fantome')`); await frapper((await js(`(document.querySelector('.fantome').parentElement.querySelector('b')?.textContent??'')`)).toLowerCase()); }
   assert.ok(await js(`+document.querySelector('.tableau b').textContent > 40`));
   await clic('Quitter'); await clic('La grande course'); await attendre(3300);
-  for (let i = 0; i < 400; i++) { const c = await js(`document.querySelector('.ruban .ici')?.textContent.replace('\\u00a0',' ')??''`); if (!c) break; await frapper(c); if (i === 60) await photo('14-course'); }
+  for (let i = 0; i < 400; i++) { const c = await js(`document.querySelector('.ruban .ici')?.textContent.replace('\\u00a0',' ')??''`); if (!c) break; await frapper(c); if (i === 60) { await photo('14-course'); await tient(); } }
   await quand(`document.querySelector('.bilan')?.textContent.includes('Première place')`);
   await clic('Retour'); await clic('Mot éclair'); await photo('15-eclair');
   const mot = await js(`document.querySelector('.eclair-mot').textContent`); for (const c of mot) await frapper(c);
