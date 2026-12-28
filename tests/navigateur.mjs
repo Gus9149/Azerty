@@ -69,7 +69,7 @@ try {
   const { profil } = await envoyer('creer', { nom: 'Zoé', avatar: '🦊', age: 'grand' });
   for (const l of LECONS.filter((x) => x.palier.n < 10)) await envoyer('resultat', { id: profil.id, type: 'lecon', ref: l.id, etoiles: 1 + (l.rangDans % 3), mpm: 15 + l.palier.n * 2 + l.rangDans, precision: 93, duree: 60, touches: [['e', 20, 1], ['ç', 10, 3]] });
   if (partie === 'suivi') { await envoyer('creer', { nom: 'Tom', avatar: '🐼', age: 'petit' }); await cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'const si=setInterval;window.setInterval=(f,t)=>si(f,t/20)' }); } // minute accélérée
-  await cdp('Page.reload'); await quand(`document.body.textContent.includes('Zoé')`); await clic('Zoé'); await attendre(300); await photo('06-parcours-avance');
+  await cdp('Page.reload'); await quand(`document.body?.textContent.includes('Zoé')`); await clic('Zoé'); await attendre(300); await photo('06-parcours-avance');
   }
   if (partie === 'avance') {
   await clic('Ê et Â'); await clic('Je suis prêt');
@@ -109,7 +109,7 @@ try {
   // Défi du jour : la minute s'arrête toute seule.
   await clic('Défi du jour'); await copier(15);
   await quand(`document.querySelector('.bilan')?.textContent.includes('Temps écoulé')`); await clic('Retour');
-  await quand(`document.body.textContent.includes('Fait ! Ton score')`);
+  await quand(`document.body?.textContent.includes('Fait ! Ton score')`);
 
   // Redémarrage du serveur : la progression reste. Puis suppression.
   const mort = new Promise((r) => php.once('exit', r)); php.kill(); await mort; php = servir(); await pret();
