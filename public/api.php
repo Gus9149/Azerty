@@ -89,6 +89,7 @@ function profil(int $id): array {
     $t = lignes('SELECT COALESCE(SUM(xp),0) xp, COALESCE(SUM(duree),0) duree, COUNT(*) nb FROM resultats WHERE profil_id = ?', [$id])[0];
     $p += $t;
     $p['serie'] = serie($id);
+    $p['xp_semaine'] = lignes('SELECT COALESCE(SUM(xp),0) n FROM resultats WHERE profil_id = ? AND jour >= ?', [$id, date('Y-m-d', strtotime('monday this week'))])[0]['n'];
     $p['aujourdhui'] = date('Y-m-d');
     $p['meilleurs'] = [];
     foreach (lignes('SELECT type, ref, MAX(etoiles) etoiles, MAX(mpm) mpm, MAX(precision_) "precision", MAX(score) score, COUNT(*) nb

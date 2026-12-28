@@ -155,6 +155,25 @@ export function exerciceSurMesure(profil, rnd = Math.random, facteur = 1) {
 // ---------- Badges (déduits des résultats) ----------
 const jeu = (p, r) => p.meilleurs[`jeu:${r}`]?.score ?? 0;
 const vite = (p) => Math.max(0, ...Object.values(p.meilleurs).filter((m) => m.type === 'lecon').map((m) => +m.mpm));
+// ---------- Classement ----------
+const points = (n) => `${n} point${n > 1 ? 's' : ''}`;
+export const CLASSEMENTS = [
+  ['Cette semaine', (p) => +p.xp_semaine, points],
+  ['Depuis le début', (p) => +p.xp, points],
+  ['Étoiles', (p) => totalEtoiles(p), (n) => `★ ${n}`],
+  ['Vitesse', (p) => vite(p), (n) => `${String(n).replace('.', ',')} mots/min`],
+  ['Pluie de lettres', (p) => jeu(p, 'pluie'), points],
+  ['Fantômes', (p) => jeu(p, 'fantomes'), points],
+  ['Course', (p) => jeu(p, 'course'), points],
+  ['Mot éclair', (p) => jeu(p, 'eclair'), points],
+];
+/** Du premier au dernier ; à égalité, même rang. Sans résultat, pas de rang. */
+export function classer(profils, valeur) {
+  const l = profils.map((p) => ({ p, v: valeur(p) })).sort((a, b) => b.v - a.v);
+  for (const x of l) x.rang = x.v > 0 ? 1 + l.filter((y) => y.v > x.v).length : 0;
+  return l;
+}
+
 export const BADGES = [
   ['🌱', 'Premier pas', 'Réussir une leçon', (p) => totalEtoiles(p) >= 1],
   ['⭐', 'Chasseur d’étoiles', 'Gagner 15 étoiles', (p) => totalEtoiles(p) >= 15],

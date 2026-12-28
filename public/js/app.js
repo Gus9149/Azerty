@@ -51,7 +51,7 @@ const accueil = essayer(async () => {
         h('span', { class: 'avatar' }, p.avatar), h('b', {}, p.nom), h('span', {}, P.termine(p) ? 'Expert confirmé' : P.palierActuel(p).rang),
         h('span', { class: 'mini' }, `★ ${P.totalEtoiles(p)}`, p.serie > 1 ? `  🔥 ${p.serie} jours` : ''))),
       h('button', { type: 'button', class: 'joueur nouveau', onclick: () => fiche() }, h('span', { class: 'avatar' }, '+'), h('b', {}, 'Nouveau joueur'))),
-    profils.length ? h('footer', {}, bouton('Espace parents', () => parents(), 'discret')) : null);
+    profils.length ? h('footer', {}, profils.length > 1 ? bouton('🏆 Classement', () => classement(), 'discret') : null, bouton('Espace parents', () => parents(), 'discret')) : null);
 });
 
 function fiche(p = null, apres = null) {
@@ -91,7 +91,7 @@ function entete(actif) {
   return h('header', { class: 'barre' },
     h('button', { type: 'button', class: 'moi', title: 'Changer de joueur', onclick: accueil }, h('span', { class: 'avatar' }, profil.avatar),
       h('span', {}, h('b', {}, profil.nom), h('span', { class: 'niveau' }, `Niveau ${n.n}`, h('span', { class: 'jauge', title: `Encore ${n.reste} points avant le niveau ${n.n + 1}` }, h('i', { style: `width:${n.part * 100}%` }))))),
-    h('nav', {}, lien('parcours', 'Parcours', parcours), lien('jeux', 'Jeux', jeux), lien('carnet', 'Mon carnet', carnet)),
+    h('nav', {}, lien('parcours', 'Parcours', parcours), lien('jeux', 'Jeux', jeux), lien('classement', 'Classement', () => classement()), lien('carnet', 'Mon carnet', carnet)),
     h('div', { class: 'compteurs' }, h('span', { title: 'Étoiles gagnées' }, `★ ${P.totalEtoiles(profil)}`), h('span', { title: 'Jours de suite' }, `🔥 ${profil.serie}`), sonBtn));
 }
 
@@ -263,6 +263,21 @@ function lancerJeu(j) {
     }),
   });
 }
+
+// ---------- Classement ----------
+const classement = essayer(async (choix = 0) => {
+  const { profils } = await api('profils');
+  const [, valeur, ecrire] = P.CLASSEMENTS[choix], tous = P.classer(profils, valeur);
+  const podium = tous.filter((x) => x.rang).slice(0, 3), reste = tous.slice(podium.length);
+  const moi = (x) => (x.p.id === profil?.id ? ' moi-meme' : ''), ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
+  ecran('page', profil ? entete('classement') : h('header', { class: 'barre' }, bouton('← Joueurs', accueil, 'discret')),
+    h('h1', { class: 'titre-page' }, 'Classement'),
+    h('div', { class: 'onglets' }, P.CLASSEMENTS.map(([nom], i) => h('button', { type: 'button', 'aria-pressed': String(i === choix), onclick: () => classement(i) }, nom))),
+    podium.length ? h('div', { class: 'podium' }, [podium[1], podium[0], podium[2]].filter(Boolean).map((x) => h('div', { class: `marche rang${x.rang}${moi(x)}` },
+      h('span', { class: 'avatar' }, x.p.avatar), h('b', {}, x.p.nom), ecrire(x.v), h('div', { class: 'bloc-rang' }, ordinal(x.rang)))))
+      : h('p', { class: 'vide' }, 'Personne n’a encore joué. La première place est libre !'),
+    h('ol', { class: 'rangs' }, reste.map((x) => h('li', { class: moi(x).trim() }, h('span', { class: 'place' }, x.rang ? ordinal(x.rang) : '–'), h('span', { class: 'avatar' }, x.p.avatar), h('b', {}, x.p.nom), h('span', { class: 'points' }, x.rang ? ecrire(x.v) : 'pas encore joué')))));
+});
 
 // ---------- Carnet et parents ----------
 function courbe(p) {

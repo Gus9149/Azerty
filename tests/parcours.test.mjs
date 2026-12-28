@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LECONS, PALIERS, AGES, exercice, noter, objectifs, exerciceSurMesure, connusPar, leconOuverte, lecon } from '../public/js/parcours.js';
+import { LECONS, PALIERS, AGES, exercice, noter, objectifs, exerciceSurMesure, connusPar, leconOuverte, lecon, classer } from '../public/js/parcours.js';
 import { chemin } from '../public/js/clavier.js';
 import { hasard } from '../public/js/outils.js';
 
@@ -21,6 +21,10 @@ test('assez de variété', () => {
     const n = new Set(Array.from({ length: 60 }, (_, g) => exercice(l, age, hasard(g)))).size;
     assert.ok(n >= 6, `${l.id} ${age} : ${n} variantes`);
   }
+});
+test('classement : égalités et joueurs sans résultat', () => {
+  const l = classer([{ n: 'a', v: 0 }, { n: 'b', v: 5 }, { n: 'c', v: 9 }, { n: 'd', v: 5 }, { n: 'e', v: 2 }], (p) => p.v);
+  assert.deepEqual(l.map((x) => [x.p.n, x.rang]), [['c', 1], ['b', 2], ['d', 2], ['e', 4], ['a', 0]]);
 });
 test('notes', () => {
   const l = lecon('2-1');

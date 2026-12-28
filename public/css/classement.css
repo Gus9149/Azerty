@@ -1,0 +1,17 @@
+/* Classement des joueurs */
+.onglets{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem}
+.onglets button{background:var(--papier);border:2px solid var(--trait);border-radius:12px;padding:.5rem 1rem;font-weight:650}
+.onglets button:hover{background:#f3faf9}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:1rem;margin-bottom:1.5rem}
+.marche{flex:0 1 13rem;min-width:0;text-align:center}
+.marche .avatar{display:block;font-size:3.6rem;margin-bottom:.3rem}
+.marche b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
+.marche .bloc-rang{margin-top:.5rem;border-radius:16px 16px 0 0;font-size:2.2rem;font-weight:800;display:grid;place-items:center}
+.rang1 .bloc-rang{height:9rem;background:var(--soleil)}
+.rang2 .bloc-rang{height:6.5rem;background:#c6d3d6}
+.rang3 .bloc-rang{height:4.5rem;background:#e6ab7c}
+.rangs{list-style:none;padding:0;display:grid;gap:.6rem}
+.rangs li{display:flex;align-items:center;gap:1rem;background:var(--papier);border-radius:16px;padding:.7rem 1.2rem}
+.rangs .place{width:3rem;font-weight:800;color:var(--doux)}
+.rangs .points{margin-left:auto;font-weight:700}
+.marche.moi-meme b,.rangs .moi-meme b{color:var(--corail-f)}

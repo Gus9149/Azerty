@@ -48,6 +48,7 @@ try {
   await pret();
   await cdp('Page.navigate', { url });
 
+  const envoyer = (a, d) => js(`fetch('api.php?a=${a}',{method:'POST',headers:{'X-Azerty':'1'},body:${JSON.stringify(JSON.stringify(d))}}).then(r=>r.json())`);
   if (partie === 'lecons') {
   await clic('Nouveau joueur'); await photo('01-creation');
   await js(`document.querySelector('#nom').value='<b>Léo</b>'`); await clic("C'est parti");
@@ -65,7 +66,6 @@ try {
   } else {
 
   // Profil avancé préparé par l'API.
-  const envoyer = (a, d) => js(`fetch('api.php?a=${a}',{method:'POST',headers:{'X-Azerty':'1'},body:${JSON.stringify(JSON.stringify(d))}}).then(r=>r.json())`);
   const { profil } = await envoyer('creer', { nom: 'Zoé', avatar: '🦊', age: 'grand' });
   for (const l of LECONS.filter((x) => x.palier.n < 10)) await envoyer('resultat', { id: profil.id, type: 'lecon', ref: l.id, etoiles: 1 + (l.rangDans % 3), mpm: 15 + l.palier.n * 2 + l.rangDans, precision: 93, duree: 60, touches: [['e', 20, 1], ['ç', 10, 3]] });
   if (partie === 'suivi') { await envoyer('creer', { nom: 'Tom', avatar: '🐼', age: 'petit' }); await cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'const si=setInterval;window.setInterval=(f,t)=>si(f,t/20)' }); } // minute accélérée
@@ -105,6 +105,15 @@ try {
   await clic('Quitter'); await clic('Mon carnet'); await photo('16-carnet');
   }
   if (partie === 'suivi') {
+
+  // Classement : quatre joueurs, dont un sans résultat.
+  for (const [nom, avatar, n] of [['Max', '🦖', 2], ['Lou', '🐸', 0]]) { const r = await envoyer('creer', { nom, avatar, age: 'moyen' }); if (n) await envoyer('resultat', { id: r.profil.id, type: 'lecon', ref: '1-1', etoiles: n, mpm: 50, precision: 95, duree: 60 }); }
+  await clic('Classement'); await quand(`!!document.querySelector('.podium')`); await photo('19-classement');
+  assert.deepEqual(await js(`[...document.querySelectorAll('.marche')].map(m=>m.querySelector('b').textContent+m.querySelector('.bloc-rang').textContent)`), ['Max2e', 'Zoé1er']);
+  assert.equal(await js(`document.querySelectorAll('.rangs li').length`), 2);
+  await clic('Vitesse'); await quand(`document.querySelector('.rang1 b')?.textContent==='Max'`);
+  for (const nom of ['Max', 'Lou']) await js(`fetch('api.php?a=profils',{headers:{'X-Azerty':'1'}}).then(r=>r.json()).then(d=>{const p=d.profils.find(x=>x.nom==='${nom}');return fetch('api.php?a=supprimer',{method:'POST',headers:{'X-Azerty':'1'},body:JSON.stringify({id:p.id,nom:p.nom})}).then(r=>r.ok)})`);
+  await clic('Parcours');
 
   // Défi du jour : la minute s'arrête toute seule.
   await clic('Défi du jour'); await copier(15);
