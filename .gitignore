@@ -1,0 +1,29 @@
+# Secrets : jamais dans git (ils vivent dans D:\Dev\_commun\coffre)
+*.jks
+*.keystore
+*.kdbx
+*.key
+*.pem
+.env
+.env.*
+google-services.json
+*secret*
+*identifiant*
+
+# Fichiers techniques
+build/
+dist/
+.gradle/
+.idea/
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Réglages locaux de Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
