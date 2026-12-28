@@ -1,6 +1,6 @@
 # Azerty
 
-Un jeu pour apprendre à taper au clavier AZERTY, de 6 ans à l'âge adulte. **[Voir le site](https://gus9149.github.io/Azerty/)**
+Un jeu gratuit, sans pub et hors ligne pour apprendre à taper au clavier AZERTY en famille, dès 6 ans. **[Voir le site](https://gus9149.github.io/Azerty/)**
 
 ![Une leçon : les mains montrent quel doigt utiliser](docs/images/lecon.png)
 
@@ -23,6 +23,10 @@ L'installateur n'est pas signé : Windows peut afficher « Windows a protégé v
 À copier dans Claude Code, Codex ou un autre assistant qui peut exécuter des commandes :
 
 > Installe et lance le jeu Azerty en suivant https://raw.githubusercontent.com/Gus9149/Azerty/main/INSTALLATION-IA.md
+
+## Un souci, une idée ?
+
+[Signaler un bug](https://github.com/Gus9149/Azerty/issues/new?template=1-bug.yml) ou [proposer une évolution](https://github.com/Gus9149/Azerty/issues/new?template=2-evolution.yml). Ces pages sont publiques : pas de prénom d'enfant.
 
 ## Développer
 

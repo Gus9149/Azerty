@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azerty, le jeu pour apprendre à taper au clavier</title>
-<meta name="description" content="Un jeu gratuit pour apprendre à taper sur un clavier AZERTY, de 6 ans à l'âge adulte. Pour Windows, sans compte ni publicité.">
+<meta name="description" content="Un jeu gratuit, sans pub et hors ligne pour apprendre à taper sur un clavier AZERTY en famille, dès 6 ans. Pour Windows.">
 <meta property="og:title" content="Azerty, le jeu pour apprendre à taper au clavier">
-<meta property="og:description" content="De 6 ans à l'âge adulte. Gratuit, sans compte ni publicité.">
-<meta property="og:image" content="https://gus9149.github.io/Azerty/images/lecon.png">
+<meta property="og:description" content="Gratuit, sans pub, hors ligne. Pour toute la famille, dès 6 ans.">
+<meta property="og:image" content="https://gus9149.github.io/Azerty/images/partage.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.svg">
 <style>
 :root{--encre:#17383f;--doux:#4d6a72;--mer:#d9eeec;--papier:#fff;--trait:#c3dcda;--corail:#d94f2b;--corail-f:#a93617;--soleil:#ffc531;font:18px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--encre);background:var(--mer)}
@@ -40,16 +41,17 @@ section{padding:4rem 0}
 .installer ol{padding-left:1.3rem;margin:1rem 0 1.6rem}.installer li{margin:.6rem 0}
 .phrase{background:#0f2a30;border-radius:14px;padding:1.1rem 1.3rem;margin:1rem 0;font:1rem/1.6 Consolas,monospace;overflow-wrap:anywhere}
 .copier{background:var(--soleil);color:var(--encre);box-shadow:0 5px 0 #b98500}.copier:hover{background:#ffd05a}
+.avis{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:1.8rem}.avis .btn{margin-top:1rem}
 .sombre .note{color:#b9d0d3;margin-top:1.2rem}
 footer{padding-top:2rem!important;padding-bottom:2rem!important;color:var(--doux)}
-@media(max-width:820px){.deux,.inverse,.installer,.jeux{grid-template-columns:1fr;gap:1.6rem}.inverse>div{order:0}section{padding:3rem 0}}
+@media(max-width:820px){.deux,.inverse,.installer,.jeux,.avis{grid-template-columns:1fr;gap:1.6rem}.inverse>div{order:0}section{padding:3rem 0}}
 </style>
 </head>
 <body>
 <header class="haut large">
   <div class="touches" aria-hidden="true"><span style="--c:#e5739d">A</span><span style="--c:#ef8f3c">Z</span><span style="--c:#e3bb1f">E</span><span style="--c:#58b368">R</span><span style="--c:#35a9b8">T</span><span style="--c:#5a8be0">Y</span></div>
   <h1>Toute la famille apprend à taper au clavier</h1>
-  <p>Azerty est un jeu gratuit pour Windows. On commence avec deux touches et deux doigts, on finit clavier caché.</p>
+  <p>Un jeu gratuit, sans pub et hors ligne. On commence avec deux touches et deux doigts, on finit clavier caché.</p>
   <div class="actions">
     <a class="btn" href="https://github.com/Gus9149/Azerty/releases/latest/download/Azerty-Setup.exe">Télécharger pour Windows</a>
     <a href="#installer">Comment l'installer</a>
@@ -81,7 +83,8 @@ footer{padding-top:2rem!important;padding-bottom:2rem!important;color:var(--doux
   <ul class="liste">
     <li>Vitesse, précision et temps passé, avec la courbe de progression</li>
     <li>Les touches qui posent problème, reprises dans un entraînement sur mesure</li>
-    <li>Ni compte, ni publicité, ni achat</li>
+    <li>Gratuit pour de bon : ni publicité, ni achat, ni compte</li>
+    <li>Tout marche sans connexion une fois installé</li>
     <li>Les prénoms et les scores restent sur votre ordinateur</li>
   </ul>
 </div></section>
@@ -98,6 +101,14 @@ footer{padding-top:2rem!important;padding-bottom:2rem!important;color:var(--doux
     <p class="phrase" id="phrase">Installe et lance le jeu Azerty en suivant https://raw.githubusercontent.com/Gus9149/Azerty/main/INSTALLATION-IA.md</p>
     <button class="btn copier" type="button" id="copier">Copier la phrase</button>
     <p class="note">Un assistant qui ne fait que discuter ne peut rien installer, mais il peut vous guider pas à pas.</p>
+  </div>
+</div></section>
+<section class="blanc" id="avis"><div class="large">
+  <h2>Un souci, une idée ?</h2>
+  <p>Chaque message est lu. Il faut un compte GitHub gratuit, et les messages sont publics : n'y mettez pas le prénom de vos enfants.</p>
+  <div class="avis">
+    <div><h3>Quelque chose ne marche pas</h3><p>Dites ce que vous faisiez et ce qui s'est passé.</p><a class="btn" href="https://github.com/Gus9149/Azerty/issues/new?template=1-bug.yml">Signaler un bug</a></div>
+    <div><h3>Il manque quelque chose</h3><p>Un jeu, une leçon, un réglage pour votre enfant.</p><a class="btn" href="https://github.com/Gus9149/Azerty/issues/new?template=2-evolution.yml">Proposer une idée</a></div>
   </div>
 </div></section>
 </main>

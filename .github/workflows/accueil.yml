@@ -1,0 +1,32 @@
+# Accueille chaque nouvelle demande : étiquette « a-trier » et message d'accusé de réception.
+# N'exécute rien qui vienne de la demande.
+name: Accueil des demandes
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  accueillir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMERO: ${{ github.event.issue.number }}
+      EST_BUG: ${{ contains(github.event.issue.labels.*.name, 'bug') }}
+    steps:
+      - run: |
+          gh label create a-trier --color D4C5F9 --description "Pas encore lue" 2>/dev/null || true
+          gh issue edit "$NUMERO" --add-label a-trier
+          if [ "$EST_BUG" = true ]; then
+            texte="Merci pour ce signalement ! Il sera lu, puis corrigé s'il est confirmé. Vous serez prévenu ici."
+          else
+            texte="Merci pour cette idée ! Elle sera lue et vous aurez une réponse ici. Le jeu est fait sur du temps libre : un peu de patience."
+          fi
+          gh issue comment "$NUMERO" --body "$texte
+
+          Cette page est publique : pensez à retirer tout nom de famille ou prénom d'enfant."

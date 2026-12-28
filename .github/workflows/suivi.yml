@@ -1,0 +1,37 @@
+# Relève chaque jour le nombre de téléchargements de l'installateur (compteur public de GitHub).
+# Rien n'est mesuré dans le jeu ni sur l'ordinateur des joueurs.
+# Résultat : branche « suivi » (tableau et courbe).
+name: Suivi des téléchargements
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: suivi
+
+jobs:
+  relever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          total=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].assets[] | select(.name | endswith(".exe")) | .download_count' | awk '{s+=$1} END {print s+0}')
+          etoiles=$(gh api "repos/$GH_REPO" --jq .stargazers_count)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp .github/suivi.mjs "$RUNNER_TEMP/suivi.mjs"
+          if git fetch -q origin suivi; then git switch -q -C suivi FETCH_HEAD
+          else git switch -q --orphan suivi; fi
+          node "$RUNNER_TEMP/suivi.mjs" "$total" "$etoiles"
+          git add README.md telechargements.csv
+          git diff --cached --quiet || { git commit -qm "Relevé du $(date -u +%F)"; git push -q origin suivi; }
+          cat README.md >> "$GITHUB_STEP_SUMMARY"

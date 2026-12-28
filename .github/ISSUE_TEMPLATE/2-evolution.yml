@@ -1,0 +1,31 @@
+name: Proposer une évolution
+description: Une idée de jeu, de leçon ou d'amélioration
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Azerty reste gratuit, hors ligne, sans compte ni publicité : une idée qui respecte ce principe a plus de chances d'être retenue. **Cette page est publique** : pas de nom de famille ni de prénom d'enfant.
+  - type: textarea
+    id: idee
+    attributes:
+      label: Votre idée
+    validations:
+      required: true
+  - type: textarea
+    id: utilite
+    attributes:
+      label: À quoi servirait-elle ?
+      placeholder: "Exemple : ma fille de 7 ans se décourage sur les chiffres, il faudrait…"
+    validations:
+      required: true
+  - type: checkboxes
+    id: ages
+    attributes:
+      label: Pour qui ?
+      options:
+        - label: 6-8 ans
+        - label: 9-11 ans
+        - label: 12-17 ans
+        - label: Adultes
+        - label: Parents (suivi)

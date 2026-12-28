@@ -1,0 +1,42 @@
+name: Signaler un bug
+description: Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de le signaler. **Cette page est publique** : n'écrivez ni nom de famille, ni adresse, ni prénom d'enfant, y compris sur les captures d'écran.
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      placeholder: "Exemple : au palier 7, le ê est compté comme une faute."
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: |
+        1. J'ouvre la leçon…
+        2. Je tape…
+        3. Il se passe…
+    validations:
+      required: true
+  - type: dropdown
+    id: endroit
+    attributes:
+      label: Où ?
+      options: [Leçons et paliers, Mini-jeux, Classement et profils, Espace parents, Installation ou lancement, Site, Autre]
+    validations:
+      required: true
+  - type: input
+    id: systeme
+    attributes:
+      label: Ordinateur et clavier
+      placeholder: "Exemple : Windows 11, portable avec clavier AZERTY"
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture d'écran (facultatif)
+      description: Glissez l'image ici.

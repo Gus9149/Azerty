@@ -1,0 +1,23 @@
+# Contrôles rapides à chaque envoi et sur chaque proposition.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node --test tests/parcours.test.mjs
+      - run: find public -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: for f in public/js/*.js tests/*.mjs; do node --check "$f"; done
