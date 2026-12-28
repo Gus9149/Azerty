@@ -2,16 +2,26 @@
 
 Jeu d'apprentissage de la dactylographie AZERTY pour les enfants : profils par enfant, progression par paliers du débutant à l'expert, mini-jeux et défis.
 
-- Techno : Node.js (serveur local sans dépendance) + SQLite + HTML/JS
+- Techno : PHP 8.2 (celui de XAMPP, `C:\xampp\php\php.exe`, serveur intégré) + SQLite + HTML/JS sans dépendance. Ni Apache ni MySQL à démarrer.
 - Créé le 28/12/2026. La méthode commune à tous les projets est dans `D:\Dev\CLAUDE.md` (chargé automatiquement) : ne pas la recopier ici.
 
 ## Où trouver quoi
 
 | Besoin | Où |
 |---|---|
-| Ce que fait le projet, les priorités | à écrire ici dès la première session (`/challenger` pour cadrer) |
-| Lancer / tester | à compléter |
+| Lancer | raccourci « Azerty » du Bureau, ou `lancer.ps1` (http://127.0.0.1:8137, fenêtre Chrome) |
+| Tester | `node tests/tout.mjs [dossier des captures]` : contenus + Chrome sans fenêtre, en parallèle, base jetable |
+| Paliers, leçons, objectifs par âge, badges | `public/js/parcours.js` |
+| Mots, phrases, histoires | `public/js/mots.js` |
+| Clavier AZERTY et doigts | `public/js/clavier.js` |
+| Moteur de frappe / mini-jeux / écrans | `public/js/frappe.js`, `jeux.js`, `app.js` |
+| API et base | `public/api.php` ; base dans `data/azerty.sqlite`, une copie par jour d'utilisation dans `data/sauvegardes` (15 gardées) |
 
 ## Règles propres au projet
 
-- (à compléter au fil des décisions)
+- Public : enfants de 6 à 15 ans, trois tranches (6-8, 9-11, 12-15) qui règlent vitesse, longueur et rythme. Toute nouveauté doit marcher pour les trois.
+- Un exercice n'utilise **que des touches déjà apprises** : les textes sont filtrés, et le test le vérifie après tout ajout de mots ou de phrases.
+- Pas de majuscule accentuée (À, É) ni de œ dans les textes : non tapables directement en AZERTY.
+- Les caractères viennent de l'événement `input` d'un champ invisible, pas de `keydown` : nécessaire pour ê, ï (touches mortes).
+- L'écran de leçon doit tenir sans défiler sur un portable (1366 × 768).
+- `data/` contient les données des enfants : jamais dans git. Le jeu n'écoute que sur 127.0.0.1 et n'envoie rien sur Internet.

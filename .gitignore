@@ -27,3 +27,7 @@ desktop.ini
 # Réglages locaux de Claude Code
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Base des enfants (donnees personnelles) : jamais dans git
+data/
+*.sqlite
